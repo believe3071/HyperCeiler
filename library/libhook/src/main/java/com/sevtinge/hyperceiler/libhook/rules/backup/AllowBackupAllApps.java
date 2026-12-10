@@ -26,11 +26,17 @@ import io.github.lingqiqi5211.ezhooktool.xposed.java.IMethodHook;
 public class AllowBackupAllApps extends BaseHook {
     @Override
     public void init() {
-        findAndHookMethod("com.miui.backup.Customization", "isSkipDataApp", String.class, new IMethodHook() {
+        IMethodHook hooker = new IMethodHook() {
             @Override
             public void before(HookParam param) {
                 param.setResult(false);
             }
-        });
+        };
+        try {
+            findAndHookMethod("com.miui.backup.Customization", "isSkipDataApp", String.class, hooker);
+        } catch (Throwable ignored) {
+            // HyperOS 3 (backup 7.1.2.x-OS3) 已将 isSkipDataApp 混淆为 w(String)（名单为金融/敏感应用）
+            findAndHookMethod("com.miui.backup.Customization", "w", String.class, hooker);
+        }
     }
 }
