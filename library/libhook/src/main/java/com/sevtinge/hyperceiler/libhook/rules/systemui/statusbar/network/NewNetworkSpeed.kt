@@ -468,10 +468,12 @@ object NewNetworkSpeed : BaseHook() {
                 if (list != null) {
                     while (list.hasMoreElements()) {
                         val iFace = list.nextElement()
-                        if (iFace.isUp && !iFace.isVirtual && !iFace.isLoopback && !iFace.isPointToPoint) {
-                            val name = iFace.name
-                            if (!name.isNullOrEmpty()) {
-                                names.add(name)
+                        runCatching {
+                            if (iFace.isUp && !iFace.isVirtual && !iFace.isLoopback && !iFace.isPointToPoint) {
+                                val name = iFace.name
+                                if (!name.isNullOrEmpty()) {
+                                    names.add(name)
+                                }
                             }
                         }
                     }
@@ -505,8 +507,10 @@ object NewNetworkSpeed : BaseHook() {
                 return
             }
             for (name in names) {
-                out[0] += txMethod.invoke(null, name) as Long
-                out[1] += rxMethod.invoke(null, name) as Long
+                runCatching {
+                    out[0] += txMethod.invoke(null, name) as Long
+                    out[1] += rxMethod.invoke(null, name) as Long
+                }
             }
         }.onFailure { t ->
             cachedInterfaceNames = emptyArray()
