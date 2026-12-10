@@ -179,13 +179,7 @@ public class HomePageBannerManager {
     }
 
     private static BannerBean createWarningBannerIfNeeded(Context context) {
-        if (!SignUtils.isSignCheckPass(context)) {
-            return createWarningBanner(
-                "warning_sign",
-                context.getString(R.string.headtip_warn_sign_verification_failed),
-                null
-            );
-        }
+        // [fork] 跳过自签名校验横幅（本构建使用 debug 密钥自签）
         if (isUnofficialRom(context)) {
             return createWarningBanner(
                 "warning_rom",
