@@ -19,11 +19,26 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
+      - name: Write signing files
+        run: |
+          echo "${{ secrets.SIGNING_KEY }}" | base64 -d > key.jks
+          cat > signing.properties <<PROPS
+          storeFile=../key.jks
+          storePassword=${{ secrets.KEY_STORE_PASSWORD }}
+          keyAlias=${{ secrets.ALIAS }}
+          keyPassword=${{ secrets.KEY_PASSWORD }}
+          PROPS
       - name: Build Canary
         env:
           GIT_ACTOR: ${{ github.actor }}
           GIT_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: ./gradlew assembleCanary --stacktrace
+      - name: Verify signature
+        run: |
+          APK=$(find app/build/outputs/apk/canary -name '*.apk' | head -1)
+          echo "APK=$APK"
+          AS=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort | tail -1)
+          "$AS" verify --print-certs "$APK" | head -5
       - uses: actions/upload-artifact@v4
         with:
           name: HyperCeiler-canary
