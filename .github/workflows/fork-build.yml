@@ -1,4 +1,4 @@
-name: Fork Debug Build
+name: Fork Canary Build
 on:
   workflow_dispatch:
   push:
@@ -18,9 +18,9 @@ jobs:
           distribution: temurin
           java-version: '25'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build Debug
-        run: ./gradlew assembleDebug --stacktrace
+      - name: Build Canary
+        run: ./gradlew assembleCanary --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: HyperCeiler-debug
-          path: app/build/outputs/apk/debug/*.apk
+          name: HyperCeiler-canary
+          path: app/build/outputs/apk/canary/*.apk
